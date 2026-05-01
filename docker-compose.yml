@@ -1,0 +1,27 @@
+# Compose dev-only — Postgres pour le développement local.
+# La prod tourne en natif sur le VPS Contabo (voir docs/08-deploiement.md).
+# Lancer : docker compose up -d
+# Arrêter : docker compose down
+# Reset complet : docker compose down -v
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cokohome-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cokohome
+      POSTGRES_PASSWORD: cokohome
+      POSTGRES_DB: cokohome
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cokohome -d cokohome"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:

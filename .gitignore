@@ -1,0 +1,23 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+
+.env
+.env.local
+.env.*.local
+
+*.log
+*.tsbuildinfo
+next-env.d.ts
+
+.DS_Store
+.vscode/
+.idea/
+
+.turbo/
+
+# Uploads dev (fallback local quand R2 pas configuré)
+public/uploads/

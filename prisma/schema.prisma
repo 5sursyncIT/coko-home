@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  slug        String   @unique
+  name        String
+  description String?
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id             String   @id @default(uuid()) @db.Uuid
+  slug           String   @unique
+  sku            String?  @unique
+  name           String
+  description    String
+  priceXof       Int?     @map("price_xof")
+  stock          Int      @default(0)
+  stockThreshold Int      @default(5) @map("stock_threshold")
+  categoryId     String   @map("category_id") @db.Uuid
+  originCountry  String?  @map("origin_country")
+  images         Json     @default("[]")
+  isPublished    Boolean  @default(false) @map("is_published")
+  isFeatured     Boolean  @default(false) @map("is_featured")
+  metadata       Json     @default("{}")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  category          Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  whatsappEvents    WhatsappEvent[]
+  stockReservations StockReservation[]
+
+  @@index([categoryId, isPublished])
+  @@index([isPublished, createdAt(sort: Desc)])
+  @@index([isFeatured, isPublished])
+  @@index([originCountry, isPublished])
+  @@map("products")
+}
+
+model Customer {
+  id           String   @id @default(uuid()) @db.Uuid
+  phoneE164    String   @unique @map("phone_e164")
+  name         String?
+  location     String?
+  firstSeenAt  DateTime @default(now()) @map("first_seen_at") @db.Timestamptz()
+  lastSeenAt   DateTime @default(now()) @map("last_seen_at") @db.Timestamptz()
+  totalClicks  Int      @default(0) @map("total_clicks")
+  totalQuotes  Int      @default(0) @map("total_quotes")
+  notes        String?
+  tags         String[] @default([])
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  whatsappEvents    WhatsappEvent[]
+  quotes            Quote[]
+  stockReservations StockReservation[]
+
+  @@map("customers")
+}
+
+model WhatsappEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  productId  String?  @map("product_id") @db.Uuid
+  customerId String?  @map("customer_id") @db.Uuid
+  sessionId  String   @map("session_id")
+  context    String
+  userAgent  String?  @map("user_agent")
+  ipCountry  String?  @map("ip_country")
+  referrer   String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  product  Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([productId, createdAt(sort: Desc)])
+  @@index([customerId, createdAt(sort: Desc)])
+  @@index([sessionId])
+  @@index([createdAt(sort: Desc)])
+  @@map("whatsapp_events")
+}
+
+model Quote {
+  id          String    @id @default(uuid()) @db.Uuid
+  publicRef   String    @unique @map("public_ref")
+  customerId  String    @map("customer_id") @db.Uuid
+  location    String
+  message     String?
+  items       Json
+  status      String    @default("sent")
+  sentAt      DateTime  @default(now()) @map("sent_at") @db.Timestamptz()
+  respondedAt DateTime? @map("responded_at") @db.Timestamptz()
+  closedAt    DateTime? @map("closed_at") @db.Timestamptz()
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  customer          Customer           @relation(fields: [customerId], references: [id])
+  stockReservations StockReservation[]
+
+  @@map("quotes")
+}
+
+model StockReservation {
+  id         String    @id @default(uuid()) @db.Uuid
+  productId  String    @map("product_id") @db.Uuid
+  customerId String?   @map("customer_id") @db.Uuid
+  quoteId    String?   @map("quote_id") @db.Uuid
+  quantity   Int
+  status     String
+  expiresAt  DateTime? @map("expires_at") @db.Timestamptz()
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  product  Product   @relation(fields: [productId], references: [id])
+  customer Customer? @relation(fields: [customerId], references: [id])
+  quote    Quote?    @relation(fields: [quoteId], references: [id])
+
+  @@index([productId, status])
+  @@map("stock_reservations")
+}
+
+model AdminUser {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         String
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz()
+  disabledAt   DateTime? @map("disabled_at") @db.Timestamptz()
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@map("admin_users")
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@map("site_settings")
+}
+
+// Phase 2 — table créée vide en MVP pour cohérence migration.
+model Payment {
+  id                    String    @id @default(uuid()) @db.Uuid
+  orderId               String?   @map("order_id") @db.Uuid
+  amountXof             Int       @map("amount_xof")
+  currency              String    @default("XOF")
+  method                String
+  provider              String
+  providerTransactionId String?   @map("provider_transaction_id")
+  status                String
+  webhookReceivedAt     DateTime? @map("webhook_received_at") @db.Timestamptz()
+  failureReason         String?   @map("failure_reason")
+  rawPayload            Json      @default("{}") @map("raw_payload")
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@unique([provider, providerTransactionId])
+  @@map("payments")
+}

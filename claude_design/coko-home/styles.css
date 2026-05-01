@@ -1,0 +1,305 @@
+/* Coko-Home — Industrial / chantier aesthetic */
+
+:root {
+  --ck-ocre: #C7501C;
+  --ck-ocre-deep: #9E3D14;
+  --ck-ocre-soft: #F5E6DC;
+  --ck-charcoal: #0E0E0E;
+  --ck-graphite: #2A2A2A;
+  --ck-steel: #5A5A5A;
+  --ck-concrete: #B8B5B0;
+  --ck-paper: #F4F1EC;
+  --ck-paper-2: #EAE6DF;
+  --ck-paper-3: #DDD8CF;
+  --ck-white: #FFFFFF;
+  --ck-wa: #25D366;
+  --ck-wa-deep: #128C7E;
+  --ck-warn: #E8A317;
+  --ck-stock-low: #C7501C;
+
+  --ck-radius-sm: 4px;
+  --ck-radius: 8px;
+  --ck-radius-lg: 14px;
+
+  --ck-font-display: 'Archivo', 'Archivo Narrow', system-ui, sans-serif;
+  --ck-font-text: 'Inter', system-ui, sans-serif;
+  --ck-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--ck-font-text);
+  color: var(--ck-charcoal);
+  background: var(--ck-paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Typography ─── */
+.ck-display {
+  font-family: var(--ck-font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+.ck-eyebrow {
+  font-family: var(--ck-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ck-steel);
+}
+.ck-mono { font-family: var(--ck-font-mono); }
+
+/* ─── Buttons ─── */
+.ck-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--ck-radius);
+  font-family: var(--ck-font-text);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform .08s ease, background .15s ease, box-shadow .15s ease;
+  white-space: nowrap;
+}
+.ck-btn:active { transform: translateY(1px); }
+.ck-btn-primary {
+  background: var(--ck-charcoal);
+  color: var(--ck-paper);
+}
+.ck-btn-primary:hover { background: #000; }
+.ck-btn-ocre {
+  background: var(--ck-ocre);
+  color: white;
+}
+.ck-btn-ocre:hover { background: var(--ck-ocre-deep); }
+.ck-btn-wa {
+  background: var(--ck-wa);
+  color: white;
+  font-weight: 700;
+}
+.ck-btn-wa:hover { background: #1ebe5d; box-shadow: 0 6px 16px rgba(37,211,102,.3); }
+.ck-btn-ghost {
+  background: transparent;
+  color: var(--ck-charcoal);
+  border: 1.5px solid var(--ck-charcoal);
+}
+.ck-btn-ghost:hover { background: var(--ck-charcoal); color: var(--ck-paper); }
+.ck-btn-sm { height: 36px; font-size: 13px; padding: 0 12px; }
+.ck-btn-block { width: 100%; }
+
+/* WhatsApp pulse */
+@keyframes ck-wa-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(37,211,102,.45); }
+  70% { box-shadow: 0 0 0 18px rgba(37,211,102,0); }
+  100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); }
+}
+.ck-wa-pulse { animation: ck-wa-pulse 2.2s infinite; }
+
+/* ─── Tags / Badges ─── */
+.ck-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-family: var(--ck-font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: var(--ck-radius-sm);
+  background: var(--ck-paper-2);
+  color: var(--ck-graphite);
+}
+.ck-tag-stock { background: #E8F5EC; color: #0E7A3C; }
+.ck-tag-low { background: #FCEEDC; color: #B66110; }
+.ck-tag-import { background: var(--ck-charcoal); color: var(--ck-paper); }
+
+.ck-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+}
+
+/* ─── Cards ─── */
+.ck-card {
+  background: var(--ck-white);
+  border: 1px solid var(--ck-paper-2);
+  border-radius: var(--ck-radius);
+  overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.ck-card:hover {
+  border-color: var(--ck-charcoal);
+  box-shadow: 0 12px 28px -10px rgba(14,14,14,.18);
+}
+
+/* ─── Form controls ─── */
+.ck-input, .ck-textarea, .ck-select {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ck-paper-3);
+  border-radius: var(--ck-radius);
+  background: var(--ck-white);
+  font-family: var(--ck-font-text);
+  font-size: 15px;
+  color: var(--ck-charcoal);
+  outline: none;
+  transition: border-color .12s ease;
+}
+.ck-textarea { height: auto; min-height: 110px; padding: 12px 14px; resize: vertical; }
+.ck-input:focus, .ck-textarea:focus, .ck-select:focus {
+  border-color: var(--ck-charcoal);
+}
+.ck-input.ck-error, .ck-textarea.ck-error { border-color: var(--ck-ocre); }
+.ck-label {
+  display: block;
+  font-family: var(--ck-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ck-steel);
+  margin-bottom: 6px;
+}
+
+/* ─── Industrial markers ─── */
+.ck-tape {
+  background: repeating-linear-gradient(45deg, #F2C12E 0 14px, #0E0E0E 14px 28px);
+  height: 6px;
+}
+.ck-rule { height: 1px; background: var(--ck-paper-3); border: 0; }
+.ck-rule-strong { height: 2px; background: var(--ck-charcoal); border: 0; }
+
+/* ─── Photo placeholders (industrial striped) ─── */
+.ck-ph {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 12px, rgba(14,14,14,.04) 12px 13px),
+    var(--ck-paper-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ck-steel);
+  font-family: var(--ck-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 12px;
+}
+.ck-ph-dark {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 12px, rgba(255,255,255,.04) 12px 13px),
+    var(--ck-charcoal);
+  color: rgba(255,255,255,.7);
+}
+.ck-ph-ocre {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 12px, rgba(0,0,0,.06) 12px 13px),
+    var(--ck-ocre);
+  color: rgba(255,255,255,.85);
+}
+
+/* ─── Scroll containers (in mobile frame) ─── */
+.ck-scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.ck-scroll::-webkit-scrollbar { width: 4px; }
+.ck-scroll::-webkit-scrollbar-thumb { background: var(--ck-paper-3); border-radius: 2px; }
+
+/* ─── Sticky bottom bar ─── */
+.ck-bottom-bar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  background: var(--ck-white);
+  border-top: 1px solid var(--ck-paper-2);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0));
+  display: flex;
+  gap: 10px;
+  z-index: 5;
+}
+
+/* ─── Floating WA button ─── */
+.ck-fab {
+  position: absolute;
+  right: 16px;
+  bottom: 96px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ck-wa);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 8px 24px rgba(37,211,102,.35);
+  z-index: 6;
+}
+
+/* ─── Number stamp (industrial accent) ─── */
+.ck-stamp {
+  display: inline-block;
+  font-family: var(--ck-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ck-steel);
+  border: 1px solid currentColor;
+  padding: 2px 6px;
+  border-radius: 2px;
+}
+
+/* ─── Scrollbars hidden helper ─── */
+.ck-no-scroll-bar::-webkit-scrollbar { display: none; }
+.ck-no-scroll-bar { scrollbar-width: none; }
+
+/* ─── Animations ─── */
+@keyframes ck-fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ck-fade-up { animation: ck-fade-up .25s ease; }
+
+/* ─── Toast ─── */
+.ck-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 110px;
+  transform: translateX(-50%);
+  background: var(--ck-charcoal);
+  color: var(--ck-paper);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 50;
+  white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+
+/* ─── Dark mode toggle on prototype root ─── */
+.ck-dark {
+  --ck-paper: #131211;
+  --ck-paper-2: #1E1C1A;
+  --ck-paper-3: #2A2724;
+  --ck-white: #1A1816;
+  --ck-charcoal: #F4F1EC;
+  --ck-graphite: #DDD8CF;
+  --ck-steel: #9A9590;
+  --ck-concrete: #4A4744;
+}
+.ck-dark .ck-tape {
+  background: repeating-linear-gradient(45deg, #F2C12E 0 14px, #0E0E0E 14px 28px);
+}
