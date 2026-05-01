@@ -1,27 +1,25 @@
 import Image from 'next/image';
 
 interface Props {
-  /** When true, used on a dark surface (footer) — adds a subtle white frame for contrast. */
+  /** When true, used on a dark surface (footer) — switches to the white-variant logo. */
   inverse?: boolean;
   size?: 'sm' | 'md' | 'lg';
   priority?: boolean;
 }
 
 const HEIGHTS = { sm: 32, md: 44, lg: 52 };
-const RATIO = 1407 / 576; // intrinsic logo aspect ratio (transparent PNG)
+const RATIO_NAVY = 1407 / 576;
+const RATIO_WHITE = 1207 / 501;
 
 export function Logo({ inverse = false, size = 'md', priority = false }: Props) {
   const h = HEIGHTS[size];
-  const w = Math.round(h * RATIO);
+  const ratio = inverse ? RATIO_WHITE : RATIO_NAVY;
+  const w = Math.round(h * ratio);
+  const src = inverse ? '/uploads/logo_footer.png' : '/uploads/logo.png';
   return (
-    <div
-      className={`inline-flex ${
-        inverse ? 'bg-white/95 rounded px-2 py-1' : ''
-      }`}
-      style={{ height: inverse ? h + 8 : h }}
-    >
+    <div className="inline-flex" style={{ height: h }}>
       <Image
-        src="/uploads/logo.png"
+        src={src}
         alt="Coko-Home — Le second œuvre africain"
         width={w}
         height={h}

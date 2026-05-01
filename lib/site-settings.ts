@@ -25,7 +25,8 @@ const DEFAULTS: SiteSettings = {
   hoursSaturday: '09:00 – 16:00',
   hoursSunday: 'Fermé',
   heroEyebrow: '// COKO·HOME — DAKAR · SÉNÉGAL',
-  heroTitle: 'Tout pour votre second œuvre.',
+  // Multi-ligne via `\n` — la dernière ligne est rendue en accent ocre.
+  heroTitle: 'Améliorer.\nOptimiser.\nSublimer.',
   heroSubtitle:
     'Portes, fenêtres, carrelage, sanitaires. Importation directe Turquie · Italie · Espagne · Chine. Au meilleur prix.',
   utilityBarBadge: '// IMPORTATION DIRECTE',

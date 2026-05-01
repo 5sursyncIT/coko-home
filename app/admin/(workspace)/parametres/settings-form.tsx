@@ -72,8 +72,13 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
         <Field label="Eyebrow" hint="texte mono au-dessus du titre" error={errors.heroEyebrow?.message}>
           <Input {...register('heroEyebrow')} error={!!errors.heroEyebrow} className="font-mono" />
         </Field>
-        <Field label="Titre principal" required error={errors.heroTitle?.message}>
-          <Input {...register('heroTitle')} error={!!errors.heroTitle} />
+        <Field
+          label="Titre principal"
+          hint="multi-ligne avec ↵ — la dernière ligne est mise en accent ocre"
+          required
+          error={errors.heroTitle?.message}
+        >
+          <Textarea {...register('heroTitle')} rows={3} error={!!errors.heroTitle} />
         </Field>
         <Field label="Sous-titre" required error={errors.heroSubtitle?.message}>
           <Textarea {...register('heroSubtitle')} rows={3} error={!!errors.heroSubtitle} />

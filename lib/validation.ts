@@ -113,3 +113,21 @@ export const AdminUserPatchInput = z.object({
   disabled: z.boolean().optional(),
 });
 export type AdminUserPatchInput = z.infer<typeof AdminUserPatchInput>;
+
+/**
+ * Update partiel des paramètres paiement.
+ * Si une clé est absente / vide, la valeur en base n'est PAS écrasée.
+ */
+export const PaymentSettingsPatchInput = z.object({
+  paytechApiKey: z.string().min(8).max(200).optional(),
+  paytechApiSecret: z.string().min(8).max(200).optional(),
+  paytechMode: z.enum(['test', 'prod']).optional(),
+  paytechTargetPayment: z.string().max(200).optional(),
+});
+export type PaymentSettingsPatchInput = z.infer<typeof PaymentSettingsPatchInput>;
+
+export const PaymentLinkGenerateInput = z.object({
+  amountXof: z.number().int().min(100).max(50_000_000),
+  expiresInDays: z.number().int().min(1).max(30).default(7),
+});
+export type PaymentLinkGenerateInput = z.infer<typeof PaymentLinkGenerateInput>;

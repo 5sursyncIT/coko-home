@@ -21,3 +21,4 @@ next-env.d.ts
 
 # Uploads dev (fallback local quand R2 pas configuré)
 public/uploads/
+logs/

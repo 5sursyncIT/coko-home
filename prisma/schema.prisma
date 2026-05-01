@@ -93,22 +93,30 @@ model WhatsappEvent {
 }
 
 model Quote {
-  id          String    @id @default(uuid()) @db.Uuid
-  publicRef   String    @unique @map("public_ref")
-  customerId  String    @map("customer_id") @db.Uuid
-  location    String
-  message     String?
-  items       Json
-  status      String    @default("sent")
-  sentAt      DateTime  @default(now()) @map("sent_at") @db.Timestamptz()
-  respondedAt DateTime? @map("responded_at") @db.Timestamptz()
-  closedAt    DateTime? @map("closed_at") @db.Timestamptz()
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+  id                    String    @id @default(uuid()) @db.Uuid
+  publicRef             String    @unique @map("public_ref")
+  customerId            String    @map("customer_id") @db.Uuid
+  location              String
+  message               String?
+  items                 Json
+  status                String    @default("sent")
+  sentAt                DateTime  @default(now()) @map("sent_at") @db.Timestamptz()
+  respondedAt           DateTime? @map("responded_at") @db.Timestamptz()
+  closedAt              DateTime? @map("closed_at") @db.Timestamptz()
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  // Phase 2 — paiement en ligne post-WhatsApp
+  paymentLinkToken      String?   @unique @map("payment_link_token") @db.Uuid
+  paymentLinkExpiresAt  DateTime? @map("payment_link_expires_at") @db.Timestamptz()
+  paymentLinkAmountXof  Int?      @map("payment_link_amount_xof")
+  paymentStatus         String?   @map("payment_status")
 
   customer          Customer           @relation(fields: [customerId], references: [id])
   stockReservations StockReservation[]
+  payments          Payment[]
 
+  @@index([paymentLinkToken])
   @@map("quotes")
 }
 
@@ -152,10 +160,10 @@ model SiteSetting {
   @@map("site_settings")
 }
 
-// Phase 2 — table créée vide en MVP pour cohérence migration.
 model Payment {
   id                    String    @id @default(uuid()) @db.Uuid
   orderId               String?   @map("order_id") @db.Uuid
+  quoteId               String?   @map("quote_id") @db.Uuid
   amountXof             Int       @map("amount_xof")
   currency              String    @default("XOF")
   method                String
@@ -168,6 +176,10 @@ model Payment {
   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
 
+  quote Quote? @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+
   @@unique([provider, providerTransactionId])
+  @@index([quoteId])
+  @@index([status, createdAt(sort: Desc)])
   @@map("payments")
 }

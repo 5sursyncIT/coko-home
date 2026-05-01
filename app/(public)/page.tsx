@@ -4,6 +4,7 @@ import { WhatsappButton } from '@/components/whatsapp-button';
 import { ProductCard } from '@/components/product-card';
 import { CategoryCard } from '@/components/category-card';
 import { toCardProduct, CARD_SELECT } from '@/lib/product-card-props';
+import { getSiteSettings } from '@/lib/site-settings';
 import {
   ArrowIcon,
   BoltIcon,
@@ -11,9 +12,12 @@ import {
   ShieldIcon,
   TruckIcon,
   WhatsappIcon,
+  DoorIcon,
+  TileIcon,
+  BathIcon,
 } from '@/components/icons';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 const TRUST = [
   { Icon: ShieldIcon, label: 'Importé qualité', sub: 'Turquie · Italie · Espagne · Chine' },
@@ -29,13 +33,49 @@ const ARGS = [
   ['04', 'Livraison chantier', 'Dakar et région. Devis livraison sur demande.'],
 ] as const;
 
+const PROMISE = [
+  {
+    verb: 'Améliorer',
+    target: 'votre habitat',
+    body: 'Sécurité et isolation, du seuil à l’ouverture. Portes blindées, fenêtres double vitrage.',
+    href: '/catalogue/portes',
+    Icon: DoorIcon,
+  },
+  {
+    verb: 'Optimiser',
+    target: 'votre confort',
+    body: 'Eau et hygiène maîtrisées au quotidien. WC suspendus, meubles vasques, receveurs extra-plats.',
+    href: '/catalogue/sanitaires',
+    Icon: BathIcon,
+  },
+  {
+    verb: 'Sublimer',
+    target: 'votre décor',
+    body: 'Sols et finitions qui changent l’ambiance. Grès cérame effet marbre, parquet, mosaïques.',
+    href: '/catalogue/carrelage',
+    Icon: TileIcon,
+  },
+] as const;
+
 const CAT_SLUGS = ['portes', 'fenetres', 'carrelage', 'sanitaires'] as const;
 
 const HERO_MSG = 'Bonjour Coko-Home, je voudrais un devis.';
 const CTA_MSG = 'Bonjour Coko-Home, je voudrais un devis pour mon chantier.';
 
+/**
+ * Sépare un titre multi-ligne (\n) en lignes, la dernière étant l'accent.
+ * Si une seule ligne, retourne `{ before: [], accent: title }`.
+ */
+function splitTitle(title: string): { before: string[]; accent: string } {
+  const lines = title.split('\n').map((l) => l.trim()).filter(Boolean);
+  if (lines.length === 0) return { before: [], accent: '' };
+  if (lines.length === 1) return { before: [], accent: lines[0]! };
+  const accent = lines.pop()!;
+  return { before: lines, accent };
+}
+
 export default async function HomePage() {
-  const [categories, featured, totalProducts] = await Promise.all([
+  const [categories, featured, totalProducts, settings] = await Promise.all([
     prisma.category.findMany({
       orderBy: { sortOrder: 'asc' },
       include: { _count: { select: { products: { where: { isPublished: true } } } } },
@@ -47,7 +87,10 @@ export default async function HomePage() {
       select: CARD_SELECT,
     }),
     prisma.product.count({ where: { isPublished: true } }),
+    getSiteSettings(),
   ]);
+
+  const { before: titleBefore, accent: titleAccent } = splitTitle(settings.heroTitle);
 
   return (
     <>
@@ -70,21 +113,21 @@ export default async function HomePage() {
         <div className="ck-tape absolute top-0 left-0 right-0" />
         <div className="relative mx-auto max-w-[1320px] px-4 sm:px-8 pt-20 pb-14 sm:pt-[90px] sm:pb-[70px] grid gap-10 lg:grid-cols-[1.4fr_1fr] items-end">
           <div>
-            <div className="ck-eyebrow text-ocre">{'// COKO·HOME — DAKAR · SÉNÉGAL'}</div>
+            <div className="ck-eyebrow text-ocre">{settings.heroEyebrow}</div>
             <h1
               className="ck-display mt-4 text-white"
               style={{ fontSize: 'clamp(48px, 7vw, 96px)', fontWeight: 900 }}
             >
-              Tout pour
-              <br />
-              votre second
-              <br />
-              <span className="text-ocre">œuvre.</span>
+              {titleBefore.map((line, i) => (
+                <span key={i}>
+                  {line}
+                  <br />
+                </span>
+              ))}
+              <span className="text-ocre">{titleAccent}</span>
             </h1>
             <p className="mt-6 max-w-lg text-base sm:text-[17px] leading-relaxed text-white/80">
-              Portes, fenêtres, carrelage, sanitaires.
-              <br />
-              Importation directe Turquie · Italie · Espagne · Chine. Au meilleur prix.
+              {settings.heroSubtitle}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -191,11 +234,63 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* PROMISE — slogan ternaire */}
+      <section className="bg-charcoal text-paper">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-8 py-16 sm:py-20">
+          <div className="ck-eyebrow text-ocre">{'// 02 — Notre promesse'}</div>
+          <h2
+            className="ck-display mt-1.5 text-paper"
+            style={{ fontSize: 'clamp(32px, 4vw, 56px)' }}
+          >
+            Améliorer. Optimiser.
+            <br className="hidden sm:inline" /> <span className="text-ocre">Sublimer.</span>
+          </h2>
+          <p className="mt-3 text-paper/70 max-w-xl text-[15px] leading-relaxed">
+            Trois verbes, un objectif : faire de votre chantier un lieu plus sûr, plus confortable,
+            plus beau. Chaque catégorie de notre catalogue répond à l&apos;un de ces trois moments.
+          </p>
+          <div className="mt-10 grid gap-px md:grid-cols-3 bg-paper/10 border border-paper/10 rounded-[10px] overflow-hidden">
+            {PROMISE.map(({ verb, target, body, href, Icon }, i) => (
+              <Link
+                key={verb}
+                href={href}
+                className="group bg-charcoal hover:bg-graphite px-7 py-9 flex flex-col gap-4 transition-colors min-h-[260px]"
+              >
+                <div className="flex items-start justify-between">
+                  <span className="font-mono text-[13px] text-ocre font-semibold">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="text-ocre group-hover:scale-110 transition-transform">
+                    <Icon size={36} />
+                  </span>
+                </div>
+                <div>
+                  <div
+                    className="font-display font-extrabold uppercase text-[28px] leading-none"
+                    style={{ fontStretch: '75%', letterSpacing: '-0.01em' }}
+                  >
+                    {verb}.
+                  </div>
+                  <div className="mt-1 font-mono text-[12px] text-paper/60 uppercase tracking-wider">
+                    {target}
+                  </div>
+                </div>
+                <p className="text-[14px] text-paper/70 leading-relaxed">{body}</p>
+                <div className="mt-auto flex items-center gap-1.5 text-ocre text-[13px] font-semibold">
+                  Voir le rayon
+                  <ArrowIcon size={14} className="group-hover:translate-x-1 transition-transform" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* POPULAR */}
       {featured.length > 0 && (
-        <section className="mx-auto max-w-[1320px] px-4 sm:px-8 pb-14 sm:pb-20">
+        <section className="mx-auto max-w-[1320px] px-4 sm:px-8 py-14 sm:py-20">
           <div className="mb-9">
-            <div className="ck-eyebrow text-ocre">{'// 02 — Populaires'}</div>
+            <div className="ck-eyebrow text-ocre">{'// 03 — Populaires'}</div>
             <h2
               className="ck-display mt-1.5 text-charcoal"
               style={{ fontSize: 'clamp(32px, 4vw, 56px)' }}
@@ -214,7 +309,7 @@ export default async function HomePage() {
       {/* ARGS */}
       <div className="bg-paper-2 py-14 sm:py-20">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-8 mb-9">
-          <div className="ck-eyebrow text-ocre">{'// 03 — Pourquoi nous'}</div>
+          <div className="ck-eyebrow text-ocre">{'// 04 — Pourquoi nous'}</div>
           <h2
             className="ck-display mt-1.5 text-charcoal"
             style={{ fontSize: 'clamp(32px, 4vw, 56px)' }}

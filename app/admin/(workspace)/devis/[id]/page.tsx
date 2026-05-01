@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { formatXof } from '@/lib/format';
 import { DevisActions } from './devis-actions';
+import { PaymentLink } from './payment-link';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -99,6 +100,23 @@ export default async function DevisDetailPage({ params }: PageProps) {
             <DevisActions quoteId={quote.id} currentStatus={quote.status} />
           </div>
         </section>
+      </div>
+
+      <div className="mt-4">
+        <PaymentLink
+          quoteId={quote.id}
+          status={quote.status}
+          totalSnapshotXof={total}
+          current={{
+            token: quote.paymentLinkToken,
+            url: quote.paymentLinkToken
+              ? `${process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ?? ''}/payer/${quote.paymentLinkToken}`
+              : null,
+            expiresAt: quote.paymentLinkExpiresAt?.toISOString() ?? null,
+            amountXof: quote.paymentLinkAmountXof,
+            paymentStatus: quote.paymentStatus,
+          }}
+        />
       </div>
 
       <section className="mt-4 rounded-lg border border-paper-2 bg-white">
