@@ -6,9 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The project root is `/opt/home`. Work happens exclusively here — ignore any other folders that may appear in the workspace.
 
-## Project Status: Specification Phase
+## Project Status: Implementation Phase (MVP)
 
-Coko-Home has **no source code yet**. The repository currently contains the spec set under [docs/](docs/) (French). Until the first code lands, "implementing a feature" means scaffolding the project (frontend, backend, infra) consistent with the docs — there is nothing to extend.
+Le projet a été initialisé avec le squelette Next.js 14+, Prisma, et Tailwind CSS. Les spécifications sont en place et le développement des fonctionnalités du MVP (Phase 1) est en cours.
 
 When the user asks to start coding, default to the stack and scenarios fixed in the docs (below) rather than re-litigating choices. Surface a tradeoff only if the user's request actively conflicts with a documented decision.
 

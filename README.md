@@ -2,7 +2,7 @@
 
 Plateforme digitale de vente de matériaux de second œuvre au Sénégal — catalogue web mobile-first avec WhatsApp comme canal de conversion central.
 
-**Statut : phase de spécification.** Aucun code source n'est encore présent. Documentation prête pour l'implémentation.
+**Statut : Phase d'implémentation (MVP).** Le socle technique est en place, les fonctionnalités de la Phase 1 sont en cours de développement.
 
 ## Documentation
 
