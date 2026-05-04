@@ -48,7 +48,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${archivo.variable} ${inter.variable} ${jetbrains.variable}`}>
-      <body>{children}</body>
+      {/* suppressHydrationWarning : tolère les attributs injectés par les extensions
+          navigateur (ex. ColorZilla `cz-shortcut-listen`, Grammarly, etc.) qui causent
+          de faux mismatchs sur <body>. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }
